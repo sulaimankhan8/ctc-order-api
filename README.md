@@ -65,7 +65,7 @@ Errors always look like `{ "error": { "code", "message", "details" } }`.
 - **DTOs are Zod schemas** ([src/dto](src/dto/order.dto.ts)). One definition gives runtime validation, the TypeScript type and the Swagger schema at `/docs`.
 - **State rules are a pure function** ([src/domain](src/domain/order.rules.ts)), so they are tested without HTTP or a database.
 - **Writes are transactions and lock the order row** (`SELECT ... FOR UPDATE`), so two updates to one order cannot overwrite each other.
-- **Idempotency** stores the key, a hash of the body and the order id in the same transaction as the order. The key's primary key is the lock: a concurrent duplicate waits, then gets the first order back with `200` and `Idempotent-Replayed: true`. The same key with a different body is a `422`.
+- **Idempotency** stores the key, a hash of the body and the order id in the same transaction as the order. The key's primary key is the lock: a concurrent duplicate waits, then gets the first order back with `200` and `Idempotent-Replayed: true`. The same key with a different body is a `422`. Keys expire after 30 days and are purged daily.
 - **Reads need the key too.** The brief requires it for writes; orders contain names and emails, so leaving reads open seemed wrong.
 - **Cancel is its own endpoint and is safe to repeat**, so a client can retry after a timeout.
 - **Rate limiting** is a fixed window per IP on writes, applied before authentication so that key guessing is slowed too.
@@ -76,7 +76,6 @@ Errors always look like `{ "error": { "code", "message", "details" } }`.
 - One shared API key: no users, roles or per-customer ownership. I would move to JWT with scopes.
 - The client address comes from `CF-Connecting-IP`, which is only trustworthy behind Cloudflare (as on Render). The rate limiter lives in memory: it resets on restart and each instance counts separately. With more than one instance it belongs in Redis. A fixed window also allows a short burst across the boundary.
 - The schema is created on start. A real service needs versioned migrations.
-- Idempotency keys are never expired.
 - Offset pagination is fine here; cursor pagination is better for large tables.
 - Items reference a product by name, with a price sent by the client. A real shop would look the price up from a product catalogue.
 - Tests run on PGlite rather than a separate Postgres server.

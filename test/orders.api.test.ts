@@ -2,6 +2,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import { openDb, type Db } from "../src/db/index.js";
+import { purgeExpiredKeys } from "../src/repositories/idempotency.repository.js";
 
 const KEY = "test-key";
 const body = { customer: { name: "Asha", email: "asha@example.com" }, items: [{ product: "Kurta", quantity: 2, price: 500 }] };
@@ -72,6 +73,20 @@ describe("orders API", () => {
       .send({ ...body, items: [{ product: "Other", quantity: 1, price: 1 }] })
       .expect(422);
     expect(other.body.error.code).toBe("idempotency_key_reused");
+  });
+
+  it("forgets an idempotency key after 30 days", async () => {
+    const send = () => post("/orders").set("Idempotency-Key", "old-1").send(body);
+    const age = (days: number) =>
+      db.query(`UPDATE idempotency_keys SET created_at = now() - interval '${days} days' WHERE key = 'old-1'`);
+    const first = await send().expect(201);
+    await age(29);
+    expect((await send().expect(200)).body.id).toBe(first.body.id);
+    await age(31);
+    expect((await send().expect(201)).body.id).not.toBe(first.body.id);
+    await age(31);
+    await purgeExpiredKeys(db);
+    expect((await db.query("SELECT 1 FROM idempotency_keys WHERE key = 'old-1'")).rows).toHaveLength(0);
   });
 
   it("serves Swagger with schemas built from the DTOs", async () => {
