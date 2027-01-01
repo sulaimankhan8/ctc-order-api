@@ -1,4 +1,4 @@
-60 POST /orders requests to https://ctc-order-api-z7xt.onrender.com in 1.1s
-  HTTP 400: 50
-  HTTP 429: 10
-  first 429 said Retry-After: 58s
+60 POST /orders requests to https://ctc-order-api-z7xt.onrender.com in 1.0s
+  HTTP 400: 22
+  HTTP 429: 38
+  first 429 said Retry-After: 59s
