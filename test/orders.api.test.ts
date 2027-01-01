@@ -1,8 +1,7 @@
-// End to end through HTTP and a real Postgres engine (PGlite), so no server is needed.
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
-import { openDb, type Db } from "../src/db.js";
+import { openDb, type Db } from "../src/db/index.js";
 
 const KEY = "test-key";
 const body = { customer: { name: "Asha", email: "asha@example.com" }, items: [{ product: "Kurta", quantity: 2, price: 500 }] };

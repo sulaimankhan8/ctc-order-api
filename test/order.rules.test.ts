@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { canMove, total } from "../src/domain.js";
-import { CreateOrderDto, UpdateOrderDto } from "../src/dto.js";
+import { canMove, total } from "../src/domain/order.rules.js";
+import { CreateOrderDto, UpdateOrderDto } from "../src/dto/order.dto.js";
 
 const valid = { customer: { name: "Asha", email: "asha@example.com" }, items: [{ product: "Kurta", quantity: 2, price: 500 }] };
 

@@ -1,75 +1,21 @@
 import express from "express";
-import swaggerUi from "swagger-ui-express";
-import { z } from "zod";
-import type { Db } from "./db.js";
-import { HttpError } from "./domain.js";
-import { CreateOrderDto, ListOrdersQueryDto, UpdateOrderDto } from "./dto.js";
-import { errorHandler, rateLimit, requireApiKey } from "./middleware.js";
-import { openapi } from "./openapi.js";
-import { orderService } from "./orders.js";
-
-export interface Config {
-  apiKey: string;
-  rateLimit?: number;
-  rateWindowMs?: number;
-}
-
-// A malformed id can never match an order, so it is a 404 rather than a database error.
-const orderId = (raw: unknown) => {
-  const id = z.uuid().safeParse(raw);
-  if (!id.success) throw new HttpError(404, "not_found", "Order not found");
-  return id.data;
-};
+import type { Config } from "./config/env.js";
+import type { Db } from "./db/index.js";
+import { HttpError } from "./errors/http.error.js";
+import { errorHandler } from "./middleware/error-handler.js";
+import { docsRouter } from "./routes/docs.routes.js";
+import { healthRouter } from "./routes/health.routes.js";
+import { ordersRouter } from "./routes/orders.routes.js";
 
 export function createApp(db: Db, config: Config) {
   const app = express();
-  const service = orderService(db);
 
   app.disable("x-powered-by");
-  app.set("trust proxy", 1); // behind the host's load balancer, so req.ip is the real client
+  app.set("trust proxy", 1);
 
-  app.get("/", (_req, res) => res.redirect("/docs"));
-  app.get("/health", async (_req, res) => {
-    await db.query("SELECT 1");
-    res.json({ status: "ok" });
-  });
-  app.get("/openapi.json", (_req, res) => res.json(openapi));
-  app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapi, { customSiteTitle: "Order API docs", swaggerOptions: { persistAuthorization: true } }));
-
-  const orders = express.Router();
-  // Limiter first, so guessing API keys is throttled too.
-  orders.use(rateLimit(config.rateLimit ?? 30, config.rateWindowMs ?? 60_000));
-  // Reads are protected as well: orders hold customer names and emails.
-  orders.use(requireApiKey(config.apiKey));
-  orders.use(express.json({ limit: "100kb" }));
-
-  orders.post("/", async (req, res) => {
-    const key = req.get("idempotency-key");
-    if (key !== undefined && (key.length < 1 || key.length > 200))
-      throw new HttpError(400, "validation_error", "Idempotency-Key must be 1 to 200 characters");
-    const { order, replayed } = await service.create(CreateOrderDto.parse(req.body), key);
-    if (replayed) res.set("Idempotent-Replayed", "true");
-    res.status(replayed ? 200 : 201).location(`/orders/${order.id}`).json(order);
-  });
-
-  orders.get("/", async (req, res) => {
-    const { limit, offset, status } = ListOrdersQueryDto.parse(req.query);
-    res.json({ data: await service.list(limit, offset, status), limit, offset });
-  });
-
-  orders.get("/:id", async (req, res) => {
-    res.json(await service.get(orderId(req.params.id)));
-  });
-
-  orders.patch("/:id", async (req, res) => {
-    res.json(await service.update(orderId(req.params.id), UpdateOrderDto.parse(req.body)));
-  });
-
-  orders.post("/:id/cancel", async (req, res) => {
-    res.json(await service.cancel(orderId(req.params.id)));
-  });
-
-  app.use("/orders", orders);
+  app.use(docsRouter());
+  app.use("/health", healthRouter(db));
+  app.use("/orders", ordersRouter(db, config));
   app.use(() => {
     throw new HttpError(404, "not_found", "No such route");
   });

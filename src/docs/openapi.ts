@@ -1,6 +1,6 @@
-// The Swagger document. Schemas are generated from the DTOs, so the docs cannot drift from validation.
 import { z } from "zod";
-import { CreateOrderDto, ErrorDto, OrderDto, OrderListDto, STATUSES, UpdateOrderDto } from "./dto.js";
+import { ErrorDto } from "../dto/error.dto.js";
+import { CreateOrderDto, OrderDto, OrderListDto, STATUSES, UpdateOrderDto } from "../dto/order.dto.js";
 
 const schema = (dto: z.ZodType) => z.toJSONSchema(dto, { target: "openapi-3.0", io: "input" });
 
@@ -12,7 +12,6 @@ const body = (dto: string, example: unknown) => ({ required: true, content: json
 
 const idParam = { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } };
 
-/** Success codes name their DTO; every error code returns ErrorDto. */
 const responses = (success: Record<number, [description: string, dto: string]>, errors: Record<number, string>) =>
   Object.fromEntries([
     ...Object.entries(success).map(([code, [description, dto]]) => [code, { description, content: json(dto) }]),

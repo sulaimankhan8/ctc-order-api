@@ -1,4 +1,3 @@
-# Render blueprint: one free web service and one free Postgres database.
 services:
   - type: web
     name: ctc-order-api

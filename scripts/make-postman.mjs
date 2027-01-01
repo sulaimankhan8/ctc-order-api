@@ -1,6 +1,3 @@
-// Runs every endpoint against a live deployment, checks the status codes, and writes
-// a Postman collection that includes the real requests and responses.
-// Usage: BASE_URL=https://your-app.example API_KEY=... node scripts/make-postman.mjs
 import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
 
@@ -22,7 +19,6 @@ async function call(name, method, path, { body, headers = {}, auth = true, expec
   if (!ok) failed++;
   console.log(`${ok ? "ok  " : "FAIL"} ${res.status} ${method} ${path}  ${name}`);
 
-  // The real key is never written to the file.
   const request = {
     method,
     url: "{{baseUrl}}" + path,

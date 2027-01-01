@@ -1,4 +1,3 @@
-# Draws docs/architecture.svg. Run: python scripts/diagram.py
 o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" font-family="Arial, sans-serif" font-size="15">',
      '<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8z" fill="#334155"/></marker></defs>',
      '<rect width="1200" height="620" fill="#ffffff"/>']

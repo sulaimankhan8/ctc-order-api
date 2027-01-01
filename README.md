@@ -4,6 +4,24 @@ A small REST API for creating, reading, updating and cancelling orders. Node.js,
 
 **Part 2 (webhook system design):** [docs/system-design.md](docs/system-design.md)
 
+**Live:** https://ctc-order-api-z7xt.onrender.com/docs (free tier, the first request after idle takes about a minute)
+
+## Layout
+
+```
+src/
+  routes/        URL to controller mapping and middleware order
+  controllers/   HTTP in and out
+  services/      business rules and transactions
+  repositories/  SQL
+  domain/        pure order rules
+  dto/           request and response shapes (Zod)
+  middleware/    API key, rate limit, error handler
+  db/            Postgres and in-memory drivers, schema
+  docs/          Swagger document
+  config/        environment variables
+```
+
 ## Run it locally
 
 ```bash
@@ -44,8 +62,8 @@ Errors always look like `{ "error": { "code", "message", "details" } }`.
 ## Design choices
 
 - **Money is an integer in paise.** Floats cannot represent amounts exactly. The server computes the total and rejects a client-supplied one.
-- **DTOs are Zod schemas** ([src/dto.ts](src/dto.ts)). One definition gives runtime validation, the TypeScript type and the Swagger schema at `/docs`.
-- **State rules are a pure function** ([src/domain.ts](src/domain.ts)), so they are tested without HTTP or a database.
+- **DTOs are Zod schemas** ([src/dto](src/dto/order.dto.ts)). One definition gives runtime validation, the TypeScript type and the Swagger schema at `/docs`.
+- **State rules are a pure function** ([src/domain](src/domain/order.rules.ts)), so they are tested without HTTP or a database.
 - **Writes are transactions and lock the order row** (`SELECT ... FOR UPDATE`), so two updates to one order cannot overwrite each other.
 - **Idempotency** stores the key, a hash of the body and the order id in the same transaction as the order. The key's primary key is the lock: a concurrent duplicate waits, then gets the first order back with `200` and `Idempotent-Replayed: true`. The same key with a different body is a `422`.
 - **Reads need the key too.** The brief requires it for writes; orders contain names and emails, so leaving reads open seemed wrong.

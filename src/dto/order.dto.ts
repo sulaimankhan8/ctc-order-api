@@ -1,5 +1,3 @@
-// Data transfer objects: the exact shape of everything that enters and leaves the API.
-// Each one is a Zod schema, used three ways: runtime validation, TypeScript type, Swagger schema.
 import { z } from "zod";
 
 export const STATUSES = ["pending", "paid", "shipped", "cancelled"] as const;
@@ -9,7 +7,6 @@ export const CustomerDto = z.strictObject({
   email: z.email().max(254),
 });
 
-// Money is an integer in the smallest unit (paise), so totals never suffer float rounding.
 export const OrderItemDto = z.strictObject({
   product: z.string().trim().min(1).max(200),
   quantity: z.int().min(1).max(10_000),
@@ -24,7 +21,6 @@ export const UpdateOrderDto = z
   .strictObject({
     customer: CustomerDto.optional(),
     items: items.optional(),
-    // Cancelling has its own endpoint, so it is not a status you can PATCH to.
     status: z.enum(["paid", "shipped"]).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: "Send at least one field to update" });
@@ -46,14 +42,6 @@ export const OrderDto = z.object({
 });
 
 export const OrderListDto = z.object({ data: z.array(OrderDto), limit: z.int(), offset: z.int() });
-
-export const ErrorDto = z.object({
-  error: z.object({
-    code: z.string(),
-    message: z.string(),
-    details: z.array(z.object({ field: z.string(), message: z.string() })).optional(),
-  }),
-});
 
 export type CreateOrderDto = z.infer<typeof CreateOrderDto>;
 export type UpdateOrderDto = z.infer<typeof UpdateOrderDto>;

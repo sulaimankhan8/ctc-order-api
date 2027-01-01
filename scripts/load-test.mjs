@@ -1,9 +1,6 @@
-// Sends a burst of writes to show the rate limiter working.
-// Usage: BASE_URL=https://your-app.example API_KEY=... node scripts/load-test.mjs
 const { BASE_URL = "http://localhost:3000", API_KEY, TOTAL = "60", CONCURRENCY = "10" } = process.env;
 if (!API_KEY) throw new Error("Set API_KEY");
 
-// An invalid body on purpose: it counts against the limit but creates no orders.
 const send = () =>
   fetch(`${BASE_URL}/orders`, {
     method: "POST",
