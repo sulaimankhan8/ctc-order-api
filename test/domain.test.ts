@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { canMove, createOrderSchema, total, updateOrderSchema } from "../src/domain.js";
+import { canMove, total } from "../src/domain.js";
+import { CreateOrderDto, UpdateOrderDto } from "../src/dto.js";
 
 const valid = { customer: { name: "Asha", email: "asha@example.com" }, items: [{ product: "Kurta", quantity: 2, price: 500 }] };
 
@@ -31,11 +32,11 @@ describe("totals and validation", () => {
     ["a client-chosen total", { ...valid, total: 1 }],
     ["a client-chosen status", { ...valid, status: "paid" }],
   ])("rejects %s", (_label, body) => {
-    expect(createOrderSchema.safeParse(body).success).toBe(false);
+    expect(CreateOrderDto.safeParse(body).success).toBe(false);
   });
 
   it("rejects an empty update and cancelling through PATCH", () => {
-    expect(updateOrderSchema.safeParse({}).success).toBe(false);
-    expect(updateOrderSchema.safeParse({ status: "cancelled" }).success).toBe(false);
+    expect(UpdateOrderDto.safeParse({}).success).toBe(false);
+    expect(UpdateOrderDto.safeParse({ status: "cancelled" }).success).toBe(false);
   });
 });

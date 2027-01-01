@@ -1,20 +1,12 @@
 // All SQL for orders. Every write happens inside a transaction.
 import { createHash, randomUUID } from "node:crypto";
 import type { Db, Queryable } from "./db.js";
-import {
-  canMove,
-  HttpError,
-  total,
-  type CreateOrder,
-  type Item,
-  type Order,
-  type Status,
-  type UpdateOrder,
-} from "./domain.js";
+import { canMove, HttpError, total, type Status } from "./domain.js";
+import type { CreateOrderDto, OrderDto, OrderItemDto, UpdateOrderDto } from "./dto.js";
 
 const notFound = () => new HttpError(404, "not_found", "Order not found");
 
-async function load(q: Queryable, id: string, lock = false): Promise<Order> {
+async function load(q: Queryable, id: string, lock = false): Promise<OrderDto> {
   // FOR UPDATE makes concurrent updates of one order queue up instead of overwriting each other.
   const { rows } = await q.query(`SELECT * FROM orders WHERE id = $1${lock ? " FOR UPDATE" : ""}`, [id]);
   if (!rows[0]) throw notFound();
@@ -25,7 +17,7 @@ async function load(q: Queryable, id: string, lock = false): Promise<Order> {
   return toOrder(rows[0], items.rows);
 }
 
-function toOrder(row: any, items: any[]): Order {
+function toOrder(row: any, items: any[]): OrderDto {
   return {
     id: row.id,
     customer: { name: row.customer_name, email: row.customer_email },
@@ -38,7 +30,7 @@ function toOrder(row: any, items: any[]): Order {
   };
 }
 
-async function insertItems(q: Queryable, orderId: string, items: Item[]) {
+async function insertItems(q: Queryable, orderId: string, items: OrderItemDto[]) {
   for (const [position, i] of items.entries()) {
     await q.query(
       "INSERT INTO order_items (order_id, position, product, quantity, price) VALUES ($1,$2,$3,$4,$5)",
@@ -49,7 +41,7 @@ async function insertItems(q: Queryable, orderId: string, items: Item[]) {
 
 export function orderService(db: Db) {
   return {
-    async create(input: CreateOrder, idempotencyKey?: string): Promise<{ order: Order; replayed: boolean }> {
+    async create(input: CreateOrderDto, idempotencyKey?: string): Promise<{ order: OrderDto; replayed: boolean }> {
       const hash = createHash("sha256").update(JSON.stringify(input)).digest("hex");
       return db.transaction(async (tx) => {
         if (idempotencyKey) {
@@ -84,7 +76,7 @@ export function orderService(db: Db) {
 
     get: (id: string) => load(db, id),
 
-    async list(limit: number, offset: number, status?: Status): Promise<Order[]> {
+    async list(limit: number, offset: number, status?: Status): Promise<OrderDto[]> {
       const { rows } = await db.query(
         `SELECT * FROM orders WHERE ($3::text IS NULL OR status = $3)
          ORDER BY created_at DESC, id LIMIT $1 OFFSET $2`,
@@ -99,7 +91,7 @@ export function orderService(db: Db) {
       return rows.map((r) => toOrder(r, items.rows.filter((i) => i.order_id === r.id)));
     },
 
-    update(id: string, change: UpdateOrder): Promise<Order> {
+    update(id: string, change: UpdateOrderDto): Promise<OrderDto> {
       return db.transaction(async (tx) => {
         const current = await load(tx, id, true);
         if (current.status === "cancelled")
@@ -122,7 +114,7 @@ export function orderService(db: Db) {
       });
     },
 
-    cancel(id: string): Promise<Order> {
+    cancel(id: string): Promise<OrderDto> {
       return db.transaction(async (tx) => {
         const current = await load(tx, id, true);
         // Cancelling twice is harmless, so a client can safely retry.

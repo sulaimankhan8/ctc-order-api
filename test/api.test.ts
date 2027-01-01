@@ -75,6 +75,14 @@ describe("orders API", () => {
     expect(other.body.error.code).toBe("idempotency_key_reused");
   });
 
+  it("serves Swagger with schemas built from the DTOs", async () => {
+    const page = await request(app).get("/docs/").expect(200);
+    expect(page.text).toContain("swagger-ui");
+    const spec = (await request(app).get("/openapi.json").expect(200)).body;
+    expect(Object.keys(spec.components.schemas)).toEqual(["CreateOrderDto", "UpdateOrderDto", "OrderDto", "OrderListDto", "ErrorDto"]);
+    expect(spec.components.schemas.CreateOrderDto.required).toEqual(["customer", "items"]);
+  });
+
   it("limits writes but not reads", async () => {
     const limited = createApp(db, { apiKey: KEY, rateLimit: 2 });
     const write = () => request(limited).post("/orders").set("x-api-key", KEY).send(body);
