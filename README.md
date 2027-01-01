@@ -74,7 +74,7 @@ Errors always look like `{ "error": { "code", "message", "details" } }`.
 ## Trade-offs made under time pressure
 
 - One shared API key: no users, roles or per-customer ownership. I would move to JWT with scopes.
-- The rate limiter lives in memory: it resets on restart and each instance counts separately. With more than one instance it belongs in Redis. A fixed window also allows a short burst across the boundary.
+- The client address comes from `CF-Connecting-IP`, which is only trustworthy behind Cloudflare (as on Render). The rate limiter lives in memory: it resets on restart and each instance counts separately. With more than one instance it belongs in Redis. A fixed window also allows a short burst across the boundary.
 - The schema is created on start. A real service needs versioned migrations.
 - Idempotency keys are never expired.
 - Offset pagination is fine here; cursor pagination is better for large tables.

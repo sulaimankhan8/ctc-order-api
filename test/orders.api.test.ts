@@ -82,6 +82,14 @@ describe("orders API", () => {
     expect(spec.components.schemas.CreateOrderDto.required).toEqual(["customer", "items"]);
   });
 
+  it("counts one client once even when the proxy address changes", async () => {
+    const limited = createApp(db, { apiKey: KEY, rateLimit: 1 });
+    const write = (proxy: string) =>
+      request(limited).post("/orders").set("cf-connecting-ip", "203.0.113.7").set("x-forwarded-for", proxy).send(body);
+    await write("10.0.0.1").expect(401);
+    await write("10.0.0.2").expect(429);
+  });
+
   it("limits writes but not reads", async () => {
     const limited = createApp(db, { apiKey: KEY, rateLimit: 2 });
     const write = () => request(limited).post("/orders").set("x-api-key", KEY).send(body);

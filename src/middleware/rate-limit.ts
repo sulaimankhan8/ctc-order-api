@@ -11,7 +11,7 @@ export function rateLimit(limit: number, windowMs: number, now: () => number = D
       for (const [k, w] of windows) if (t >= w.resetAt) windows.delete(k);
       sweepAt = t + windowMs;
     }
-    const key = req.ip ?? "unknown";
+    const key = req.get("cf-connecting-ip") ?? req.ip ?? "unknown";
     let w = windows.get(key);
     if (!w || t >= w.resetAt) windows.set(key, (w = { count: 0, resetAt: t + windowMs }));
     w.count++;
