@@ -1,0 +1,539 @@
+{
+  "info": {
+    "name": "Order Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://ctc-order-api-z7xt.onrender.com"
+    },
+    {
+      "key": "apiKey",
+      "value": "paste-the-key-here"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "header": []
+      },
+      "response": [
+        {
+          "name": "200",
+          "code": 200,
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health",
+            "header": []
+          },
+          "body": "{\"status\":\"ok\"}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "Create order",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/orders",
+        "header": [
+          {
+            "key": "idempotency-key",
+            "value": "655e1998-9233-4331-82b2-b2b779bfa145"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "content-type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Rao\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Linen kurta\",\n      \"quantity\": 2,\n      \"price\": 149900\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "201",
+          "code": 201,
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders",
+            "header": [
+              {
+                "key": "idempotency-key",
+                "value": "655e1998-9233-4331-82b2-b2b779bfa145"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Rao\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Linen kurta\",\n      \"quantity\": 2,\n      \"price\": 149900\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "body": "{\"id\":\"494008ff-3e67-49e1-ad13-a403b05c579c\",\"customer\":{\"name\":\"Asha Rao\",\"email\":\"asha@example.com\"},\"items\":[{\"product\":\"Linen kurta\",\"quantity\":2,\"price\":149900}],\"total\":299800,\"status\":\"pending\",\"createdAt\":\"2027-01-01T18:21:17.995Z\",\"updatedAt\":\"2027-01-01T18:21:17.995Z\"}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "Create again with the same key",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/orders",
+        "header": [
+          {
+            "key": "idempotency-key",
+            "value": "655e1998-9233-4331-82b2-b2b779bfa145"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "content-type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Rao\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Linen kurta\",\n      \"quantity\": 2,\n      \"price\": 149900\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200",
+          "code": 200,
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders",
+            "header": [
+              {
+                "key": "idempotency-key",
+                "value": "655e1998-9233-4331-82b2-b2b779bfa145"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Rao\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Linen kurta\",\n      \"quantity\": 2,\n      \"price\": 149900\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "body": "{\"id\":\"494008ff-3e67-49e1-ad13-a403b05c579c\",\"customer\":{\"name\":\"Asha Rao\",\"email\":\"asha@example.com\"},\"items\":[{\"product\":\"Linen kurta\",\"quantity\":2,\"price\":149900}],\"total\":299800,\"status\":\"pending\",\"createdAt\":\"2027-01-01T18:21:17.995Z\",\"updatedAt\":\"2027-01-01T18:21:17.995Z\"}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "Read order",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/orders/494008ff-3e67-49e1-ad13-a403b05c579c",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ]
+      },
+      "response": [
+        {
+          "name": "200",
+          "code": 200,
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders/494008ff-3e67-49e1-ad13-a403b05c579c",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ]
+          },
+          "body": "{\"id\":\"494008ff-3e67-49e1-ad13-a403b05c579c\",\"customer\":{\"name\":\"Asha Rao\",\"email\":\"asha@example.com\"},\"items\":[{\"product\":\"Linen kurta\",\"quantity\":2,\"price\":149900}],\"total\":299800,\"status\":\"pending\",\"createdAt\":\"2027-01-01T18:21:17.995Z\",\"updatedAt\":\"2027-01-01T18:21:17.995Z\"}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "List pending orders",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/orders?status=pending&limit=5",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ]
+      },
+      "response": [
+        {
+          "name": "200",
+          "code": 200,
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders?status=pending&limit=5",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ]
+          },
+          "body": "{\"data\":[{\"id\":\"494008ff-3e67-49e1-ad13-a403b05c579c\",\"customer\":{\"name\":\"Asha Rao\",\"email\":\"asha@example.com\"},\"items\":[{\"product\":\"Linen kurta\",\"quantity\":2,\"price\":149900}],\"total\":299800,\"status\":\"pending\",\"createdAt\":\"2027-01-01T18:21:17.995Z\",\"updatedAt\":\"2027-01-01T18:21:17.995Z\"}],\"limit\":5,\"offset\":0}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "Update items",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/orders/494008ff-3e67-49e1-ad13-a403b05c579c",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "content-type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"product\": \"Silk saree\",\n      \"quantity\": 1,\n      \"price\": 499900\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200",
+          "code": 200,
+          "originalRequest": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/orders/494008ff-3e67-49e1-ad13-a403b05c579c",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"product\": \"Silk saree\",\n      \"quantity\": 1,\n      \"price\": 499900\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "body": "{\"id\":\"494008ff-3e67-49e1-ad13-a403b05c579c\",\"customer\":{\"name\":\"Asha Rao\",\"email\":\"asha@example.com\"},\"items\":[{\"product\":\"Silk saree\",\"quantity\":1,\"price\":499900}],\"total\":499900,\"status\":\"pending\",\"createdAt\":\"2027-01-01T18:21:17.995Z\",\"updatedAt\":\"2027-01-01T18:21:18.473Z\"}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "Mark paid",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/orders/494008ff-3e67-49e1-ad13-a403b05c579c",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "content-type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"paid\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200",
+          "code": 200,
+          "originalRequest": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/orders/494008ff-3e67-49e1-ad13-a403b05c579c",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"paid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "body": "{\"id\":\"494008ff-3e67-49e1-ad13-a403b05c579c\",\"customer\":{\"name\":\"Asha Rao\",\"email\":\"asha@example.com\"},\"items\":[{\"product\":\"Silk saree\",\"quantity\":1,\"price\":499900}],\"total\":499900,\"status\":\"paid\",\"createdAt\":\"2027-01-01T18:21:17.995Z\",\"updatedAt\":\"2027-01-01T18:21:18.596Z\"}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "Change items after payment (refused)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/orders/494008ff-3e67-49e1-ad13-a403b05c579c",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "content-type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"product\": \"Linen kurta\",\n      \"quantity\": 2,\n      \"price\": 149900\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "409",
+          "code": 409,
+          "originalRequest": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/orders/494008ff-3e67-49e1-ad13-a403b05c579c",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"product\": \"Linen kurta\",\n      \"quantity\": 2,\n      \"price\": 149900\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "body": "{\"error\":{\"code\":\"invalid_state\",\"message\":\"Customer and items can only change while the order is pending\"}}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "Cancel order",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/orders/494008ff-3e67-49e1-ad13-a403b05c579c/cancel",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ]
+      },
+      "response": [
+        {
+          "name": "200",
+          "code": 200,
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders/494008ff-3e67-49e1-ad13-a403b05c579c/cancel",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ]
+          },
+          "body": "{\"id\":\"494008ff-3e67-49e1-ad13-a403b05c579c\",\"customer\":{\"name\":\"Asha Rao\",\"email\":\"asha@example.com\"},\"items\":[{\"product\":\"Silk saree\",\"quantity\":1,\"price\":499900}],\"total\":499900,\"status\":\"cancelled\",\"createdAt\":\"2027-01-01T18:21:17.995Z\",\"updatedAt\":\"2027-01-01T18:21:18.828Z\"}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "Invalid body",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/orders",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "content-type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Rao\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "400",
+          "code": 400,
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Rao\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "body": "{\"error\":{\"code\":\"validation_error\",\"message\":\"Request is invalid\",\"details\":[{\"field\":\"items\",\"message\":\"Too small: expected array to have >=1 items\"}]}}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "No API key",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/orders",
+        "header": [
+          {
+            "key": "content-type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Rao\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Linen kurta\",\n      \"quantity\": 2,\n      \"price\": 149900\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "401",
+          "code": 401,
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Rao\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Linen kurta\",\n      \"quantity\": 2,\n      \"price\": 149900\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "body": "{\"error\":{\"code\":\"unauthorized\",\"message\":\"Missing or wrong x-api-key header\"}}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    }
+  ]
+}
